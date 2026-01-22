@@ -1,0 +1,44 @@
+# We use local() to create a private scope for the 'cache' environment
+fib <- local({
+  cache <- new.env()
+  
+  function(n) {
+    # 1. Base Cases
+    if (n < 0) stop("n must be non-negative")
+    if (n <= 1) return(n)
+    
+    # 2. Check Cache
+    key <- as.character(n)
+    if (exists(key, envir = cache)) {
+      return(get(key, envir = cache))
+    }
+    
+    # 3. Recursive Logic & Storage
+    result <- fib(n - 1) + fib(n - 2)
+    assign(key, result, envir = cache)
+    
+    return(result)
+  }
+})
+
+##  TEST
+# Standard slow version for comparison
+slow_fib <- function(n) {
+  if (n <= 1) return(n)
+  slow_fib(n - 1) + slow_fib(n - 2)
+}
+
+# --- Execution ---
+cat("--- Performance Comparison ---\n")
+
+cat("\n[1] Standard Recursion (n=30):\n")
+print(system.time(val_slow <- slow_fib(30)))
+
+cat("\n[2] Cached Recursion (n=30):\n")
+# The first run populates the cache
+print(system.time(val_cached <- fib(30)))
+
+cat("\n[3] Large Input (n=100):\n")
+# Standard recursion would take years; this is instant
+print(system.time(val_large <- fib(100)))
+cat("Result for F(100):", val_large, "\n")
